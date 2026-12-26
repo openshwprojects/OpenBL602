@@ -19,6 +19,17 @@ bl602_start:
 	li t0, MSTATUS_MIE
 	csrc mstatus, t0
 
+	/* Clear GPIO0/1 PU (bits 4 and 20) and GPIO2 PU (bit 4) left enabled
+	   by Boot2 SF_Cfg_Deinit_Ext_Flash_Gpio(1), preserving GPIO3 and all other fields. */
+	lui t0, 0x40000
+	lw t1, 0x100(t0)
+	li t2, 0xffefffef
+	and t1, t1, t2
+	sw t1, 0x100(t0)
+	lw t1, 0x104(t0)
+	andi t1, t1, -17
+	sw t1, 0x104(t0)
+
 	la gp, __global_pointer$
 .option pop
 	la sp, _sp_main
